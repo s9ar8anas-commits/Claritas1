@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
-import { speakEnglishText, stopSpeaking } from '../../utils/vocabularyHelpers';
+import { getBundledAudioSrc, stopSpeaking } from '../../utils/vocabularyHelpers';
 
 interface AudioPlaybackBarProps {
   audioSrc?: string;
@@ -19,193 +19,156 @@ export function AudioPlaybackBar({
   initialSpeed = 1,
   onSpeedChange,
 }: AudioPlaybackBarProps) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [speed, setSpeed] = useState<number>(initialSpeed);
-  const [volume, setVolume] = useState<number>(0.9);
-  const [elapsedSec, setElapsedSec] = useState<number>(0);
-  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const timerRef = useRef<number | null>(null);
+  const [speed, setSpeed] = useState(initialSpeed);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [actualDuration, setActualDuration] = useState(durationSec);
+
+  const resolvedSrc = audioSrc ?? getBundledAudioSrc(fallbackText);
+  const hasBundledAudio = Boolean(resolvedSrc);
 
   useEffect(() => {
     setSpeed(initialSpeed);
+    if (audioRef.current) audioRef.current.playbackRate = initialSpeed;
   }, [initialSpeed]);
 
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.playbackRate = speed;
-      audioRef.current.volume = volume;
-    }
-  }, [speed, volume]);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearInterval(timerRef.current);
-      stopSpeaking();
-    };
-  }, [fallbackText, audioSrc]);
-
-  const stopAll = () => {
-    if (timerRef.current) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
-    stopSpeaking();
     setIsPlaying(false);
-  };
+    setCurrentTime(0);
+    setActualDuration(durationSec);
+    return () => {
+      stopSpeaking();
+      audioRef.current?.pause();
+    };
+  }, [resolvedSrc, fallbackText, durationSec]);
 
-  const handleTogglePlay = () => {
-    setSpeechNotice(null);
+  const togglePlay = () => {
+    if (!audioRef.current || !resolvedSrc) return;
     if (isPlaying) {
-      stopAll();
-      return;
-    }
-
-    if (audioSrc && audioRef.current) {
-      audioRef.current.playbackRate = speed;
-      audioRef.current.volume = volume;
-      audioRef.current.play().then(
-        () => setIsPlaying(true),
-        () => setSpeechNotice('Could not load local audio file.'),
-      );
-      return;
-    }
-
-    const started = speakEnglishText(fallbackText, speed, () => {
-      if (timerRef.current) {
-        window.clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
+      audioRef.current.pause();
       setIsPlaying(false);
-      setElapsedSec(durationSec);
-    });
-
-    if (!started) {
-      setSpeechNotice('Audio playback is unavailable in this browser.');
-      return;
+    } else {
+      stopSpeaking();
+      audioRef.current.playbackRate = speed;
+      audioRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     }
-
-    setElapsedSec(0);
-    setIsPlaying(true);
-    const tickMs = 250;
-    timerRef.current = window.setInterval(() => {
-      setElapsedSec((prev) => {
-        const next = prev + (tickMs / 1000) * speed;
-        return next >= durationSec ? durationSec : next;
-      });
-    }, tickMs);
   };
 
-  const handleReplay = () => {
-    stopAll();
-    setElapsedSec(0);
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-    }
-    window.setTimeout(() => handleTogglePlay(), 40);
+  const handleRestart = () => {
+    if (!audioRef.current || !resolvedSrc) return;
+    audioRef.current.currentTime = 0;
+    setCurrentTime(0);
+    audioRef.current.playbackRate = speed;
+    audioRef.current
+      .play()
+      .then(() => setIsPlaying(true))
+      .catch(() => setIsPlaying(false));
   };
 
-  const handleSpeedSelect = (nextSpeed: number) => {
-    setSpeed(nextSpeed);
-    onSpeedChange?.(nextSpeed);
+  const handleScrub = (nextTime: number) => {
+    setCurrentTime(nextTime);
+    if (audioRef.current) audioRef.current.currentTime = nextTime;
   };
 
-  const progressPct = durationSec > 0 ? Math.min(100, Math.round((elapsedSec / durationSec) * 100)) : 0;
+  const handleSpeed = (next: number) => {
+    setSpeed(next);
+    if (audioRef.current) audioRef.current.playbackRate = next;
+    onSpeedChange?.(next);
+  };
+
+  const formatTime = (sec: number) => {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${m}:${String(rem).padStart(2, '0')}`;
+  };
 
   return (
-    <div className="rounded-xl bg-slate-50 dark:bg-[#0A1020] border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-3">
-      {audioSrc && (
+    <div className="rounded-xl bg-slate-50 dark:bg-[#0A1020] border border-slate-200/80 dark:border-slate-800 p-3.5 space-y-2.5">
+      {resolvedSrc && (
         <audio
           ref={audioRef}
-          src={audioSrc}
-          onTimeUpdate={(e) => setElapsedSec(e.currentTarget.currentTime)}
+          src={resolvedSrc}
+          preload="metadata"
+          onLoadedMetadata={(e) => {
+            const d = e.currentTarget.duration;
+            if (Number.isFinite(d) && d > 0) setActualDuration(d);
+          }}
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
           onEnded={() => setIsPlaying(false)}
+          onPause={() => setIsPlaying(false)}
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleTogglePlay}
-            aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
-            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-sm font-medium transition-colors"
-          >
-            {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            <span>{isPlaying ? 'Pause' : 'Play'}</span>
-          </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={togglePlay}
+          disabled={!hasBundledAudio}
+          aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
+          className="w-9 h-9 rounded-full bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors"
+        >
+          {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+        </button>
 
-          <button
-            type="button"
-            onClick={handleReplay}
-            aria-label="Replay audio"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-[#0E1628] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleRestart}
+          disabled={!hasBundledAudio}
+          aria-label="Replay audio"
+          className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 disabled:opacity-40 flex items-center justify-center shrink-0 transition-colors"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+        </button>
 
-        <div className="flex items-center gap-3">
-          <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/70 bg-white dark:bg-[#0E1628] p-0.5">
-            {SPEEDS.map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => handleSpeedSelect(s)}
-                className={`px-2 py-1 text-xs font-medium rounded-md tabular-nums transition-colors ${
-                  speed === s
-                    ? 'bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD]'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
-                }`}
-              >
-                {s}x
-              </button>
-            ))}
-          </div>
-
-          {audioSrc && (
-            <label className="hidden sm:flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-              <Volume2 className="w-4 h-4" />
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.1}
-                value={volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
-                aria-label="Audio volume"
-                className="w-16 accent-[#3B82F6]"
-              />
-            </label>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] transition-all duration-200"
-            style={{ width: `${progressPct}%` }}
+        <div className="flex-1 min-w-[140px] flex items-center gap-2">
+          <span className="text-[11px] font-mono tabular-nums text-slate-500 w-8">
+            {formatTime(currentTime)}
+          </span>
+          <input
+            type="range"
+            aria-label="Audio playback position"
+            min={0}
+            max={Math.max(1, actualDuration)}
+            step={0.1}
+            value={currentTime}
+            onChange={(e) => handleScrub(Number(e.target.value))}
+            className="flex-1 accent-[#3B82F6] h-1.5 cursor-pointer"
           />
+          <span className="text-[11px] font-mono tabular-nums text-slate-500 w-8 text-right">
+            {formatTime(actualDuration)}
+          </span>
         </div>
-        <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-          <span className="tabular-nums">
-            {Math.floor(elapsedSec)}s / {durationSec}s
-          </span>
-          <span>
-            {audioSrc ? 'Local audio file' : 'Browser speech preview (no local MP3 bundled)'}
-          </span>
+
+        <div className="flex items-center gap-1 rounded-lg bg-white dark:bg-[#0E1628] border border-slate-200/80 dark:border-slate-800 p-0.5">
+          {SPEEDS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => handleSpeed(s)}
+              className={`px-2 py-1 rounded text-[11px] font-medium tabular-nums transition-colors ${
+                speed === s
+                  ? 'bg-[#3B82F6] text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {s}x
+            </button>
+          ))}
         </div>
       </div>
 
-      {speechNotice && (
-        <p className="text-xs text-amber-700 dark:text-amber-300" role="status">
-          {speechNotice}
-        </p>
-      )}
+      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1.5">
+          <Volume2 className="w-3.5 h-3.5" />
+          {hasBundledAudio ? 'Bundled offline audio (MP3)' : 'Audio clip unavailable'}
+        </span>
+        {!hasBundledAudio && <span>Run npm run generate:audio to bundle clip.</span>}
+      </div>
     </div>
   );
 }

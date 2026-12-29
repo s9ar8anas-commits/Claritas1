@@ -4,7 +4,9 @@ import { VocabularyEntry } from '../types/claritas';
  * Curated CEFR A1–C2 starter lexicon structured to scale cleanly to thousands of entries.
  * Existing seed IDs from Phase 1 are preserved so learner bookmarks and SRS states remain intact.
  */
-export const VOCABULARY_LIBRARY: VocabularyEntry[] = [
+import { VOCABULARY_EXPANSION } from './vocabularyExpansion';
+
+const BASE_VOCABULARY_LIBRARY: VocabularyEntry[] = [
   {
     id: 'vocab_a1_achieve',
     target_phrase_en: 'daily routine',
@@ -330,6 +332,8 @@ export const VOCABULARY_LIBRARY: VocabularyEntry[] = [
     usageNotesEn: 'Frequently used in executive, academic, and literary contexts.',
   },
 ];
+
+export const VOCABULARY_LIBRARY: VocabularyEntry[] = [...BASE_VOCABULARY_LIBRARY, ...VOCABULARY_EXPANSION];
 
 export const SAMPLE_VOCABULARY_JSON = JSON.stringify(
   {

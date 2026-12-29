@@ -335,7 +335,9 @@ export interface ConversationScenario {
   roleplayChoices: { textEn: string; isNatural: boolean; feedbackAr: string }[];
 }
 
-export const CONVERSATION_SCENARIOS: ConversationScenario[] = [
+import { CONVERSATION_EXPANSION } from './conversationExpansion';
+
+const BASE_CONVERSATION_SCENARIOS: ConversationScenario[] = [
   {
     id: 'cv_greetings',
     level: 'A1',
@@ -415,3 +417,5 @@ export const CONVERSATION_SCENARIOS: ConversationScenario[] = [
     ],
   },
 ];
+
+export const CONVERSATION_SCENARIOS: ConversationScenario[] = [...BASE_CONVERSATION_SCENARIOS, ...CONVERSATION_EXPANSION];

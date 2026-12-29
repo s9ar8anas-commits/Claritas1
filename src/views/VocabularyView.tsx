@@ -17,6 +17,7 @@ import { formatCategoryLabel, parseAndValidateVocabularyJson } from '../utils/vo
 import { getShortArabicGloss, speakEnglishText } from '../utils/vocabularyHelpers';
 import { isDueForReview, ReviewRating } from '../utils/srs';
 import { BilingualText } from '../components/bilingual/BilingualText';
+import { LessonIllustration } from '../components/ui/LessonIllustration';
 import { ArabicExplanationBlock } from '../components/bilingual/ArabicExplanationBlock';
 import { ExerciseEngine } from '../components/exercises/ExerciseEngine';
 
@@ -227,17 +228,19 @@ export function VocabularyView() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
               {filtered.map((entry) => {
                 const isExpanded = expandedId === entry.id;
                 const srs = srsByVocabId[entry.id];
                 return (
                   <article
                     key={entry.id}
-                    className="rounded-2xl bg-white dark:bg-[#0E1628] border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col gap-3"
+                    className="w-full rounded-2xl bg-white dark:bg-[#0E1628] border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col gap-3 hover:border-[#3B82F6]/40 transition-colors"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-start gap-4 min-w-0 flex-1">
+                        <LessonIllustration level={entry.cefrLevel} variant="vocab" compact label={entry.cefrLevel} />
+                        <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           <span className="text-[#3B82F6] dark:text-[#93C5FD] font-semibold">
                             {entry.cefrLevel}
@@ -258,7 +261,7 @@ export function VocabularyView() {
                           <BilingualText text={getShortArabicGloss(entry)} forceArabic />
                         </p>
                       </div>
-
+                      </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
@@ -315,9 +318,19 @@ export function VocabularyView() {
                           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                             Example
                           </p>
-                          <p className="text-slate-800 dark:text-slate-100 italic">
-                            “{entry.example_en}”
-                          </p>
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-slate-800 dark:text-slate-100 italic">
+                              “{entry.example_en}”
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => speakEnglishText(entry.example_en, audioSpeed)}
+                              aria-label={`Play example for ${entry.target_phrase_en}`}
+                              className="w-7 h-7 rounded-lg flex items-center justify-center text-[#3B82F6] hover:bg-[#3B82F6]/10 shrink-0"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                           {entry.examples?.slice(0, 2).map((ex) => (
                             <div key={ex.en} className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5 pl-2 border-l-2 border-[#3B82F6]/30">
                               <p>{ex.en}</p>

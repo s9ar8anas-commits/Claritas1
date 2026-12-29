@@ -1,0 +1,153 @@
+import { PartOfSpeech, VocabularyEntry } from '../types/claritas';
+
+type RawVocab = [
+  id: string,
+  phrase: string,
+  level: VocabularyEntry['cefrLevel'],
+  cat: VocabularyEntry['category'],
+  arGloss: string,
+  ipa: string,
+  defEn: string,
+  exEn: string,
+  exAr: string,
+  arExp: string,
+  mistakeEn: string,
+  arTip: string,
+  syns: string[],
+  colls: string[],
+];
+
+const ROWS: RawVocab[] = [
+  // A1 (+6 -> 8 total)
+  ['vocab_a1_schedule', 'schedule', 'A1', 'word', 'جدول مواعيد', '/ˈskedʒ.uːl/', 'A plan that lists times for events or tasks.', 'Check your class schedule before Monday morning.', 'راجع جدول حصصك قبل صباح الاثنين.', 'خطة زمنية توضّح أوقات الدروس أو المواعيد أو المهام.', 'I have a busy program today.', 'لوصف جدول الأوقات نستخدم schedule بدلاً من program.', ['timetable', 'plan'], ['daily schedule', 'tight schedule']],
+  ['vocab_a1_weather', 'weather', 'A1', 'word', 'الطقس', '/ˈweð.ər/', 'The condition of the air outside such as rain, sun, or wind.', 'The weather is cool and sunny today.', 'الطقس بارد ومشمس اليوم.', 'حالة الجو من حرارة ومطر ورياح في وقت معين.', 'The weather is very hot today, I wear a coat? No, a t-shirt.', 'كلمة weather غير معدودة، لذلك لا نضع قبلها a أبداً.', ['climate'], ['mild weather', 'weather forecast']],
+  ['vocab_a1_neighborhood', 'neighborhood', 'A1', 'word', 'حي سكني', '/ˈneɪ.bər.hʊd/', 'The area around where someone lives.', 'Our neighborhood has a park and a small library.', 'يضم حينا حديقة ومكتبة صغيرة.', 'المنطقة السكنية القريبة من منزلك وما فيها من خدمات.', 'I live in a quiet neighbor.', 'neighbor تعني جار، أما الحي نفسه فهو neighborhood.', ['district', 'quarter'], ['quiet neighborhood', 'friendly neighborhood']],
+  ['vocab_a1_appointment', 'appointment', 'A1', 'word', 'موعد رسمي', '/əˈpɔɪnt.mənt/', 'A fixed time arranged to meet a doctor, teacher, or official.', 'I booked a dentist appointment for Tuesday at ten.', 'حجزت موعداً لدى طبيب الأسنان الثلاثاء الساعة العاشرة.', 'موعد محدد مسبقاً مع طبيب أو معلم أو جهة رسمية.', 'I made a date with the doctor.', 'نستخدم appointment للمواعيد الرسمية وليس date.', ['booking'], ['make an appointment', 'keep an appointment']],
+  ['vocab_a1_polite', 'polite', 'A1', 'word', 'مهذّب', '/pəˈlaɪt/', 'Showing good manners and respect toward others.', 'A polite message always helps at work.', 'الرسالة المهذّبة تساعد دائماً في العمل.', 'وصف لشخص أو أسلوب يحترم الآخرين في الكلام والتصرف.', 'She is very polite with me.', 'الصفة polite غالباً يتبعها حرف الجر to (polite to).', ['courteous', 'respectful'], ['polite request', 'polite tone']],
+  ['vocab_a1_directions', 'directions', 'A1', 'word', 'اتجاهات الطريق', '/dəˈrek.ʃənz/', 'Instructions explaining how to reach a place.', 'Could you give me directions to the museum?', 'هل يمكنك إعطائي الاتجاهات إلى المتحف؟', 'إرشادات تساعدك على الوصول إلى مكان معين.', 'Tell me the direction to the station.', 'بمعنى إرشادات الطريق نستخدم الجمع directions دائماً.', ['instructions'], ['ask for directions', 'follow directions']],
+
+  // A2 (+6 -> 8 total)
+  ['vocab_a2_commute', 'commute', 'A2', 'word', 'رحلة التنقل للعمل', '/kəˈmjuːt/', 'To travel regularly between home and work or school.', 'My morning commute takes about thirty minutes by train.', 'تستغرق رحلتي الصباحية إلى العمل حوالي ثلاثين دقيقة بالقطار.', 'الذهاب والعودة يومياً بين المنزل ومكان العمل أو الدراسة.', 'I commute to my house every day.', 'لا نستخدم commute للرحلات السياحية؛ بل للتنقل الروتيني فقط.', ['travel'], ['daily commute', 'long commute']],
+  ['vocab_a2_receipt', 'receipt', 'A2', 'word', 'إيصال الدفع', '/rɪˈsiːt/', 'A printed or digital record confirming you paid for something.', 'Keep the receipt in case you want to return the jacket.', 'احتفظ بالإيصال في حال أردت إرجاع السترة.', 'ورقة أو رسالة تثبت دفع ثمن سلعة أو خدمة.', 'Can I have the recipe for my shoes?', 'recipe تعني وصفة طعام، أما إيصال الشراء فهو receipt (وحرف p صامت).', ['invoice', 'proof of purchase'], ['keep the receipt', 'digital receipt']],
+  ['vocab_a2_flexible', 'flexible', 'A2', 'word', 'مرن', '/ˈflek.sə.bəl/', 'Able to change easily to suit new situations.', 'Having flexible study hours keeps learners consistent.', 'وجود ساعات دراسة مرنة يحافظ على استمرارية المتعلمين.', 'قابل للتكيف مع التغيرات أو الظروف الجديدة بسهولة.', 'He is flexible for changes.', 'نقول flexible with أو flexible about وليس for.', ['adaptable'], ['flexible schedule', 'flexible approach']],
+  ['vocab_a2_recommend', 'recommend', 'A2', 'word', 'يوصي بـ', '/ˌrek.əˈmend/', 'To suggest something because you think it is good or useful.', 'I recommend reading one short story every evening.', 'أوصي بقراءة قصة قصيرة واحدة كل مساء.', 'اقتراح شيء أو مكان أو خطة لأنك جربتها وتراها مفيدة.', 'I recommend you to visit this café.', 'بعد recommend نستخدم V-ing أو that + فاعل + مصدر مجرد.', ['suggest', 'advise'], ['strongly recommend', 'recommend a book']],
+  ['vocab_a2_delay', 'delay', 'A2', 'word', 'تأخير / يؤخّر', '/dɪˈleɪ/', 'To make something happen later than planned.', 'Heavy rain may delay the afternoon bus.', 'قد يؤخّر المطر الغزير حافلة العصر.', 'وقوع حدث أو موعد بعد وقته المحدد بسبب ظرف طارئ.', 'We had a late of twenty minutes.', 'الاسم الصحيح لـ تأخير هو delay وليس late.', ['postpone', 'hold up'], ['slight delay', 'without delay']],
+  ['vocab_a2_exchange', 'exchange', 'A2', 'word', 'يستبدل / تبادل', '/ɪksˈtʃeɪndʒ/', 'To give something and receive another thing in return.', 'Can I exchange this medium shirt for a large one?', 'هل يمكنني استبدال هذا القميص المتوسط بواحد كبير؟', 'إعطاء شيء مقابل الحصول على آخر (سلعة أو عملة أو فكرة).', 'I exchanged the book with a new one.', 'نقول exchange X for Y باستخدام حرف الجر for.', ['swap', 'trade'], ['exchange ideas', 'exchange currency']],
+
+  // B1 (+5 -> 8 total)
+  ['vocab_b1_compromise', 'compromise', 'B1', 'word', 'حل وسط', '/ˈkɒm.prə.maɪz/', 'An agreement where both sides accept less than they wanted.', 'After a calm talk, both teams reached a fair compromise.', 'بعد حديث هادئ، توصل الفريقان إلى حل وسط عادل.', 'اتفاق يقدّم فيه كل طرف تنازلاً بسيطاً لإرضاء الجميع.', 'We made a compromise between us.', 'الفعل الأكثر شيوعاً هو reach a compromise أو find a compromise.', ['settlement', 'middle ground'], ['reach a compromise', 'fair compromise']],
+  ['vocab_b1_deadline', 'deadline', 'B1', 'word', 'موعد نهائي', '/ˈded.laɪn/', 'The latest time or date by which a task must be finished.', 'We worked steadily to meet the Friday deadline.', 'عملنا بانتظام للالتزام بالموعد النهائي يوم الجمعة.', 'آخر وقت مسموح به لتسليم مهمة أو مشروع.', 'We finished before the deathline.', 'تُكتب deadline بمعنى موعد نهائي، وتسبقها أفعال meet أو miss.', ['due date', 'cutoff'], ['meet a deadline', 'tight deadline']],
+  ['vocab_b1_persuade', 'persuade', 'B1', 'word', 'يُقنع', '/pəˈsweɪd/', 'To convince someone to do or believe something through reasons.', 'Good evidence will persuade the team to try this tool.', 'الدليل الجيد سيقنع الفريق بتجربة هذه الأداة.', 'جعل شخص يوافق على فكرة أو قرار بالحجج المنطقية.', 'She persuaded me buying the course.', 'بعد persuade + مفعول به نستخدم to + المصدر.', ['convince'], ['persuade someone to', 'persuasive argument']],
+  ['vocab_b1_take_for_granted', 'take for granted', 'B1', 'idiom', 'يَعُدّه أمراً مسلّماً به', '/teɪk fɔː ˈɡrɑːn.tɪd/', 'To fail to appreciate someone or something because it is always there.', 'Do not take good health or quiet time for granted.', 'لا تعدّ الصحة الجيدة أو وقت الهدوء أمراً مسلّماً به.', 'عدم تقدير نعمة أو جهد لأنك اعتدت وجوده دائماً.', 'I take it as granted.', 'التعبير الثابت هو take something for granted بحرف الجر for.', ['underestimate'], ['never take for granted']],
+  ['vocab_b1_come_across', 'come across', 'B1', 'phrasal_verb', 'يصادف', '/kʌm əˈkrɒs/', 'To find or meet someone or something by chance.', 'I came across a brilliant article while researching grammar.', 'صادفت مقالاً رائعاً أثناء البحث في القواعد.', 'العثور على معلومة أو شخص أو فكرة بالصدفة دون بحث مباشر.', 'I came across with a new word.', 'الفعل المركب come across لا يحتاج with بعده.', ['encounter', 'stumble upon'], ['come across an idiom']],
+
+  // B2 (+5 -> 8 total)
+  ['vocab_b2_benchmark', 'benchmark', 'B2', 'word', 'معيار مرجعي', '/ˈbentʃ.mɑːk/', 'A standard or point of reference used to measure quality or progress.', 'This project sets a new benchmark for offline learning tools.', 'يضع هذا المشروع معياراً مرجعياً جديداً لأدوات التعلم دون إنترنت.', 'نقطة قياس واضحة تُقارَن بها الجودة أو الأداء.', 'We tested the app on a benchmark level.', 'تُستخدم benchmark اسماً وفعلاً لقياس الأداء والمقارنة.', ['standard', 'yardstick'], ['set a benchmark', 'industry benchmark']],
+  ['vocab_b2_bottleneck', 'bottleneck', 'B2', 'word', 'عنق الزجاجة / عائق', '/ˈbɒt.əl.nek/', 'A stage in a process that slows down the whole system.', 'Manual review became our biggest bottleneck before launch.', 'أصبحت المراجعة اليدوية أكبر عائق لدينا قبل الإطلاق.', 'مرحلة واحدة بطيئة تعرقل تدفّق العمل بأكمله.', 'There is a bottle neck in traffic.', 'تُكتب كلمة واحدة متصلة: bottleneck.', ['constraint', 'chokepoint'], ['remove a bottleneck', 'major bottleneck']],
+  ['vocab_b2_drawback', 'drawback', 'B2', 'word', 'عيب / سلبية', '/ˈdrɔː.bæk/', 'A disadvantage or problem connected with an option or plan.', 'One drawback of studying alone is limited live speaking practice.', 'أحد عيوب الدراسة الفردية هو محدودية ممارسة التحدث المباشر.', 'نقطة ضعف أو سلبية تقابل المزايا عند تقييم خيار ما.', 'Every plan has its own downbacks.', 'الكلمة الصحيحة هي drawback وليس downback.', ['disadvantage', 'downside'], ['main drawback', 'outweigh the drawbacks']],
+  ['vocab_b2_play_it_by_ear', 'play it by ear', 'B2', 'idiom', 'يتصرف حسب الظروف', '/pleɪ ɪt baɪ ɪər/', 'To decide how to act as a situation develops rather than following a fixed plan.', 'Let us see how busy the afternoon gets and play it by ear.', 'لنرَ كيف سيكون زحام المساء ونتصرف حسب الظروف.', 'ترك القرار لتطورات الموقف دون خطة جامدة مسبقاً.', 'We will play by our ears.', 'التعبير الثابت هو play it by ear (مفرد بدون our).', ['improvise'], ['decide to play it by ear']],
+  ['vocab_b2_pivotal', 'pivotal', 'B2', 'word', 'محوري / حاسم', '/ˈpɪv.ə.təl/', 'Of crucial importance to the success or direction of something.', 'Clear feedback plays a pivotal role in long-term mastery.', 'تلعب التغذية الراجعة الواضحة دوراً محورياً في الإتقان طويل المدى.', 'شديد الأهمية لدرجة أنه يغيّر مسار النتيجة بالكامل.', 'It was a very pivotal moment.', 'لأن pivotal صفة قوية بالفعل، لا يُفضَّل استخدام very معها.', ['crucial', 'decisive'], ['pivotal role', 'pivotal moment']],
+
+  // C1 (+7 -> 8 total)
+  ['vocab_c1_pragmatic', 'pragmatic', 'C1', 'word', 'عملي / واقعي', '/præɡˈmæt.ɪk/', 'Dealing with problems sensibly and realistically rather than theoretically.', 'We adopted a pragmatic roadmap focused on measurable outcomes.', 'تبنّينا خارطة طريق عملية تركّز على نتائج قابلة للقياس.', 'معالجة المشكلات بواقعية وحكمة بعيداً عن التنظير.', 'He took a pragmatic decision in theory.', 'تُستخدم pragmatic للحلول العملية الواقعية لا للنقاش النظري المجرد.', ['practical', 'realistic'], ['pragmatic approach', 'pragmatic solution']],
+  ['vocab_c1_alleviate', 'alleviate', 'C1', 'word', 'يُخفف من حدّة', '/əˈliː.vi.eɪt/', 'To make pain, difficulty, or pressure less severe.', 'Spaced repetition helps alleviate last-minute exam anxiety.', 'يساعد التكرار المتباعد على تخفيف قلق الامتحانات المفاجئ.', 'تقليل شدة مشكلة أو عبء أو معاناة دون إنهائها تماماً بالضرورة.', 'It alleviated the problem away.', 'لا نستخدم away بعد alleviate؛ المفعول به يأتي مباشرةً.', ['ease', 'mitigate'], ['alleviate pressure', 'alleviate poverty']],
+  ['vocab_c1_unprecedented', 'unprecedented', 'C1', 'word', 'غير مسبوق', '/ʌnˈpres.ɪ.den.tɪd/', 'Never done, seen, or experienced before.', 'Remote collaboration expanded at an unprecedented pace.', 'توسّع التعاون عن بُعد بوتيرة غير مسبوقة.', 'وصف لحدث أو تحول لم يسبق له مثيل من قبل.', 'It was very unprecedented.', 'لا تُستعمل very مع الصفات المطلقة مثل unprecedented.', ['unmatched', 'novel'], ['unprecedented scale', 'unprecedented shift']],
+  ['vocab_c1_corroborate', 'corroborate', 'C1', 'word', 'يؤكّد بالدليل / يعزّز', '/kəˈrɒb.ə.reɪt/', 'To confirm or support a statement, theory, or finding with evidence.', 'Independent surveys corroborate the initial research findings.', 'تؤكد المسوحات المستقلة النتائج الأولية للبحث.', 'دعم ادعاء أو فرضية بأدلة إضافية مستقلة.', 'The data corroborated that it is true.', 'يكفي القول corroborated the claim دون حشو زائد.', ['substantiate', 'verify'], ['corroborate evidence', 'corroborate a theory']],
+  ['vocab_c1_ambiguous', 'ambiguous', 'C1', 'word', 'غامض / يحتمل معنيين', '/æmˈbɪɡ.ju.əs/', 'Open to more than one interpretation; not clearly defined.', 'Avoid ambiguous instructions when designing assessments.', 'تجنّب التعليمات الغامضة عند تصميم الاختبارات.', 'نص أو عبارة غير واضحة تحتمل أكثر من تفسير.', 'This sentence is ambiguous to understand.', 'قل ambiguous phrasing أو ambiguous meaning بإيجاز أدق.', ['equivocal', 'unclear'], ['ambiguous language', 'ambiguous outcome']],
+  ['vocab_c1_in_hindsight', 'in hindsight', 'C1', 'expression', 'عند النظر إلى الوراء', '/ɪn ˈhaɪnd.saɪt/', 'Understanding a situation only after it has happened.', 'In hindsight, prototyping earlier would have saved two weeks.', 'عند النظر إلى الوراء، كان إعداد نموذج مبكر سيوفر أسبوعين.', 'إدراك الحقيقة أو الصواب بعد وقوع الحدث ومرور الوقت.', 'By hindsight we saw the flaw.', 'حرف الجر الصحيح الثابت هو in hindsight وليس by.', ['retrospectively'], ['wise in hindsight']],
+  ['vocab_c1_read_between_lines', 'read between the lines', 'C1', 'idiom', 'يقرأ ما بين السطور', '/riːd bɪˈtwiːn ðə laɪnz/', 'To understand an implied meaning that is not stated openly.', 'Reading between the lines, the client expects a tighter budget.', 'بقراءة ما بين السطور، يتوقع العميل ميزانية أضيق.', 'استنتاج المعنى الضمني غير المصرّح به صراحةً في الكلام.', 'I read inside the lines.', 'التعبير الصحيح هو read between the lines.', ['infer'], ['learn to read between the lines']],
+
+  // C2 (+7 -> 8 total)
+  ['vocab_c2_ostensibly', 'ostensibly', 'C2', 'word', 'ظاهرياً (بإيحاء الشك)', '/ɒˈsten.sə.bli/', 'Apparently or supposedly true on the surface, though possibly otherwise.', 'The seminar was ostensibly neutral, yet favored one school of thought.', 'بدت الندوة محايدة ظاهرياً، لكنها مالت إلى مدرسة فكرية واحدة.', 'ظرف رفيع يشير إلى ما يُعلَن في الظاهر مع تلميح خفي إلى أن الواقع قد يختلف.', 'Ostensibly it is scientifically proven.', 'تجنب جمع ostensibly مع كلمات جازمة لأن معناها يتضمن التحفظ.', ['seemingly', 'superficially'], ['ostensibly aimed at', 'ostensibly simple']],
+  ['vocab_c2_ephemeral', 'ephemeral', 'C2', 'word', 'عابر / سريع الزوال', '/ɪˈfem.ər.əl/', 'Lasting for a very short time.', 'Viral online trends are often intensely bright yet ephemeral.', 'غالباً ما تكون الترندات الرقمية شديدة الوهج لكنها سريعة الزوال.', 'وصف أدبي وأكاديمي لأشياء تدوم فترة وجيزة جداً.', 'A very ephemeral moment.', 'ephemeral صفة دقيقة جداً لا تحتاج مبالغة مثل very.', ['fleeting', 'transient'], ['ephemeral beauty', 'ephemeral fame']],
+  ['vocab_c2_juxtaposition', 'juxtaposition', 'C2', 'word', 'تقابل / تجاور لافت', '/ˌdʒʌk.stə.pəˈzɪʃ.ən/', 'Placing two contrasting ideas or images close together for effect.', 'The essay’s juxtaposition of classical logic and modern UX is compelling.', 'تجاور المنطق الكلاسيكي وتجربة المستخدم الحديثة في المقال لافت ومقنع.', 'وضع فكرتين متقابلتين جنباً إلى جنب لإبراز التباين بينهما.', 'A juxtaposition between two cars parked.', 'تُستخدم في النقد الأدبي والأكاديمي والتحليل البصري.', ['contrast', 'pairing'], ['sharp juxtaposition', 'striking juxtaposition']],
+  ['vocab_c2_cogent', 'cogent', 'C2', 'word', 'دامغ / منطقي ومقنع', '/ˈkəʊ.dʒənt/', 'Clear, logical, and strongly convincing.', 'She offered a cogent critique supported by primary archives.', 'قدّمت نقداً منطقياً ومقنعاً مدعوماً بالأرشيف الأولي.', 'وصف للحجة المحكمة الواضحة المقنعة عقلياً.', 'He is a cogent person.', 'تُستعمل cogent عادةً لوصف الحجج والأفكار (cogent argument) لا الأشخاص.', ['compelling', 'persuasive'], ['cogent argument', 'cogent reasoning']],
+  ['vocab_c2_quixotic', 'quixotic', 'C2', 'word', 'مثالي مفرط / خيالي', '/kwɪkˈsɒt.ɪk/', 'Exceedingly idealistic, noble, yet unrealistic or impractical.', 'Launching ten products simultaneously without revenue is quixotic.', 'إطلاق عشرة منتجات معاً دون عوائد يُعدّ حلماً مثالياً غير واقعي.', 'مثالية نبيلة تتجاهل قيود الواقع العملي.', 'A quixotic realistic plan.', 'معنى quixotic يناقض realistic؛ استخدمها للنقد اللطيف للمثالية الزائدة.', ['idealistic', 'impractical'], ['quixotic ambition', 'quixotic quest']],
+  ['vocab_c2_stipulate', 'stipulate', 'C2', 'word', 'يشترط رسمياً / ينصّ على', '/ˈstɪp.jʊ.leɪt/', 'To specify clearly as a required condition in a formal agreement.', 'The license stipulates that offline assets remain properly attributed.', 'ينصّ الترخيص على وجوب عزو الأصول غير المتصلة بشكل صحيح.', 'فعل قانوني وأكاديمي دقيق بمعنى فرض شرط واضح في عقد أو سياسة.', 'They stipulated me to sign.', 'بعد stipulate نستخدم that + جملة أو مفعولاً مثل stipulate a condition.', ['specify', 'mandate'], ['contract stipulates', 'expressly stipulate']],
+  ['vocab_c2_elephant_in_room', 'elephant in the room', 'C2', 'idiom', 'المشكلة الواضحة المتجاهَلة', '/ˈel.ɪ.fənt ɪn ðə ruːm/', 'A major, obvious problem that everyone avoids discussing openly.', 'Budget burnout was the elephant in the room during the quarterly review.', 'كان استنزاف الميزانية هو المشكلة الواضحة التي تجاهل الجميع ذكرها.', 'قضية ضخمة وواضحة للجميع لكن يتفادى الحاضرون التطرق إليها.', 'There is a big elephant in our office.', 'يُستخدم دائماً بصيغته الاصطلاحية: the elephant in the room.', ['unspoken issue'], ['address the elephant in the room']],
+];
+
+const POS_BY_ID: Record<string, PartOfSpeech> = {
+  vocab_a1_schedule: 'noun',
+  vocab_a1_weather: 'noun',
+  vocab_a1_neighborhood: 'noun',
+  vocab_a1_appointment: 'noun',
+  vocab_a1_polite: 'adjective',
+  vocab_a1_directions: 'noun',
+  vocab_a2_commute: 'verb',
+  vocab_a2_receipt: 'noun',
+  vocab_a2_flexible: 'adjective',
+  vocab_a2_recommend: 'verb',
+  vocab_a2_delay: 'verb',
+  vocab_a2_exchange: 'verb',
+  vocab_b1_compromise: 'noun',
+  vocab_b1_deadline: 'noun',
+  vocab_b1_persuade: 'verb',
+  vocab_b1_take_for_granted: 'idiom',
+  vocab_b1_come_across: 'phrasal verb',
+  vocab_b2_benchmark: 'noun',
+  vocab_b2_bottleneck: 'noun',
+  vocab_b2_drawback: 'noun',
+  vocab_b2_play_it_by_ear: 'idiom',
+  vocab_b2_pivotal: 'adjective',
+  vocab_c1_pragmatic: 'adjective',
+  vocab_c1_alleviate: 'verb',
+  vocab_c1_unprecedented: 'adjective',
+  vocab_c1_corroborate: 'verb',
+  vocab_c1_ambiguous: 'adjective',
+  vocab_c1_in_hindsight: 'expression',
+  vocab_c1_read_between_lines: 'idiom',
+  vocab_c2_ostensibly: 'adverb',
+  vocab_c2_ephemeral: 'adjective',
+  vocab_c2_juxtaposition: 'noun',
+  vocab_c2_cogent: 'adjective',
+  vocab_c2_quixotic: 'adjective',
+  vocab_c2_stipulate: 'verb',
+  vocab_c2_elephant_in_room: 'idiom',
+};
+
+export const VOCABULARY_EXPANSION: VocabularyEntry[] = ROWS.map(
+  ([
+    id,
+    phrase,
+    level,
+    cat,
+    arGloss,
+    ipa,
+    defEn,
+    exEn,
+    exAr,
+    arExp,
+    mistakeEn,
+    arTip,
+    syns,
+    colls,
+  ]) => ({
+    id,
+    target_phrase_en: phrase,
+    category: cat,
+    definition_en: defEn,
+    example_en: exEn,
+    arabic_explanation: arExp,
+    common_mistake_en: mistakeEn,
+    arabic_tip: arTip,
+    cefrLevel: level,
+    isSaved: false,
+    masteryStage: 0,
+    createdAt: '2026-12-29T08:00:00.000Z',
+    arabicTranslation: arGloss,
+    partOfSpeech: POS_BY_ID[id] ?? (cat === 'phrasal_verb' ? 'phrasal verb' : cat === 'sentence_structure' ? 'expression' : cat === 'word' ? 'noun' : cat),
+    ipa,
+    examples: [
+      { en: exEn, ar: exAr },
+    ],
+    synonyms: syns,
+    antonyms: [],
+    wordFamily: [],
+    collocations: colls,
+    expressions: [],
+    usageNotesEn: level === 'C1' || level === 'C2'
+      ? 'High-register usage suitable for academic, analytical, or formal executive contexts.'
+      : 'Common everyday and professional usage across spoken and written English.',
+  }),
+);

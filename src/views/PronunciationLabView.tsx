@@ -29,7 +29,7 @@ export function PronunciationLabView() {
     const clean = text.replace(/\(.*?\)/g, '').replace(/\//g, ', ').replace(/ˈ/g, '');
     const ok = speakEnglishText(clean, audioSpeed);
     if (!ok) {
-      setSpeechStatus('Browser speech playback is unavailable on this device.');
+      setSpeechStatus('Bundled audio clip is unavailable for this item.');
     } else {
       setSpeechStatus(null);
     }
@@ -42,7 +42,7 @@ export function PronunciationLabView() {
           Pronunciation Lab
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          IPA targets, minimal pairs, and Arabic articulation coaching · browser speech preview
+          IPA targets, minimal pairs, and Arabic articulation coaching · bundled offline MP3 audio
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export function PronunciationLabView() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Audio examples use your browser&apos;s built-in English speech synthesizer offline. Microphone pronunciation scoring is not bundled in this offline build.
+        Audio examples play from bundled local MP3 files and work fully offline on desktop and mobile. Microphone pronunciation scoring is not bundled in this offline build.
       </p>
     </div>
   );

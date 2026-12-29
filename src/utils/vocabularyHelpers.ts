@@ -1,56 +1,85 @@
 import { VocabularyEntry } from '../types/claritas';
+import { VOCABULARY_SHORT_GLOSS } from '../data/phase1Seed';
+import { AUDIO_MANIFEST } from '../data/audioManifest';
+
+let activeAudio: HTMLAudioElement | null = null;
 
 /**
- * Returns a concise Arabic gloss shown on compact vocabulary cards.
- * Uses the entry's explicit arabicTranslation when present, otherwise extracts
- * the opening short phrase of the full Arabic explanation.
+ * Returns the concise Arabic meaning shown directly on compact Vocabulary cards.
  */
-export function getShortArabicGloss(
-  entry: Pick<VocabularyEntry, 'target_phrase_en' | 'arabic_explanation' | 'arabicTranslation'>,
-): string {
-  if (entry.arabicTranslation && entry.arabicTranslation.trim().length > 0) {
+export function getShortArabicGloss(entry: VocabularyEntry): string {
+  if (entry.arabicTranslation?.trim()) {
     return entry.arabicTranslation.trim();
   }
-
-  const cleaned = entry.arabic_explanation.trim().replace(/[。.]+$/u, '');
-  const words = cleaned.split(/\s+/);
-  if (words.length <= 5) {
-    return cleaned;
+  const curated = VOCABULARY_SHORT_GLOSS[entry.target_phrase_en.toLowerCase()];
+  if (curated) {
+    return curated;
   }
-  return `${words.slice(0, 5).join(' ')}…`;
+  const firstClause = entry.arabic_explanation.split(/[،.:؛]/)[0]?.trim() ?? '';
+  return firstClause.length > 0 && firstClause.length <= 42
+    ? firstClause
+    : entry.arabic_explanation.slice(0, 42);
 }
 
 /**
- * Speaks an English phrase using the browser's native Web Speech API when available.
- * Returns true if speech playback was initiated, false if unsupported.
+ * Returns the bundled local MP3 path for a spoken item, if present.
  */
-export function speakEnglishText(text: string, rate = 0.96, onEnd?: () => void): boolean {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+export function getBundledAudioSrc(text: string): string | null {
+  const key = text.trim();
+  return AUDIO_MANIFEST[key] ?? null;
+}
+
+/**
+ * Plays bundled local MP3 audio via HTMLAudioElement (100% offline, no browser TTS API).
+ */
+export function speakEnglishText(text: string, rate = 1.0, onEnd?: () => void): boolean {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') {
+    onEnd?.();
     return false;
   }
+
+  const src = getBundledAudioSrc(text);
+  if (!src) {
+    onEnd?.();
+    return false;
+  }
+
   try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = Math.max(0.5, Math.min(1.5, rate));
-    if (onEnd) {
-      utterance.onend = onEnd;
-      utterance.onerror = onEnd;
+    stopSpeaking();
+    const audio = new Audio(src);
+    audio.playbackRate = Math.max(0.5, Math.min(2, rate));
+    activeAudio = audio;
+
+    audio.addEventListener('ended', () => {
+      if (activeAudio === audio) activeAudio = null;
+      onEnd?.();
+    });
+    audio.addEventListener('error', () => {
+      if (activeAudio === audio) activeAudio = null;
+      onEnd?.();
+    });
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (activeAudio === audio) activeAudio = null;
+        onEnd?.();
+      });
     }
-    window.speechSynthesis.speak(utterance);
     return true;
   } catch {
+    onEnd?.();
     return false;
   }
 }
 
 export function stopSpeaking(): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    return;
-  }
+  if (!activeAudio) return;
   try {
-    window.speechSynthesis.cancel();
+    activeAudio.pause();
+    activeAudio.currentTime = 0;
   } catch {
-    // Ignore unsupported browser cancellation errors.
+    // Ignore pause failures
   }
+  activeAudio = null;
 }

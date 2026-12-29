@@ -1,34 +1,12 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowRight,
-  Bookmark,
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  GitBranch,
-  Layers,
-  Link2,
-  Shield,
-  Sparkles,
-  Target,
-} from 'lucide-react';
+import { ArrowRight, Bookmark, CheckCircle2 } from 'lucide-react';
 import { CefrLevel } from '../types/claritas';
-import { GRAMMAR_CURRICULUM, GrammarIconKey } from '../data/grammarData';
+import { GRAMMAR_CURRICULUM } from '../data/grammarData';
 import { useClaritasStore } from '../store/useClaritasStore';
 import { LessonEngine } from '../components/lesson/LessonEngine';
+import { LessonIllustration } from '../components/ui/LessonIllustration';
 
 const LEVELS: readonly ('ALL' | CefrLevel)[] = ['ALL', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
-const ICON_MAP: Record<GrammarIconKey, typeof Clock> = {
-  clock: Clock,
-  layers: Layers,
-  link: Link2,
-  branch: GitBranch,
-  sparkles: Sparkles,
-  target: Target,
-  book: BookOpen,
-  shield: Shield,
-};
 
 export function GrammarView() {
   const activeGrammarLessonId = useClaritasStore((s) => s.activeGrammarLessonId);
@@ -55,7 +33,6 @@ export function GrammarView() {
     const prevLesson = activeIndex > 0 ? GRAMMAR_CURRICULUM[activeIndex - 1] : undefined;
     const nextLesson =
       activeIndex < GRAMMAR_CURRICULUM.length - 1 ? GRAMMAR_CURRICULUM[activeIndex + 1] : undefined;
-
     return (
       <LessonEngine
         key={activeLesson.id}
@@ -123,9 +100,8 @@ export function GrammarView() {
           No grammar lessons match this filter.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-4">
           {filteredLessons.map((lesson) => {
-            const Icon = ICON_MAP[lesson.iconKey];
             const completed = grammarMasteredIds.includes(lesson.id);
             const bookmarked = bookmarkedLessonIds.includes(lesson.id);
             const record = lessonProgress[lesson.id];
@@ -134,43 +110,50 @@ export function GrammarView() {
             return (
               <article
                 key={lesson.id}
-                className="rounded-2xl bg-white dark:bg-[#0E1628] border border-slate-200/80 dark:border-slate-800/80 p-5 flex flex-col justify-between gap-4 hover:border-[#3B82F6]/45 transition-colors"
+                className="w-full rounded-2xl bg-white dark:bg-[#0E1628] border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 hover:border-[#3B82F6]/45 transition-colors"
               >
-                <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#141E35] text-[#3B82F6] dark:text-[#93C5FD] flex items-center justify-center">
-                      <Icon className="w-4 h-4" />
+                <LessonIllustration
+                  level={lesson.level}
+                  variant={lesson.iconKey}
+                  label={`${lesson.level} · ${lesson.estimatedMinutes} min`}
+                />
+
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-semibold text-[#3B82F6] dark:text-[#93C5FD]">
+                      {lesson.level}
                     </span>
-                    <div className="flex items-center gap-1.5 text-xs">
-                      {bookmarked && <Bookmark className="w-3.5 h-3.5 text-[#3B82F6]" />}
-                      {completed && <CheckCircle2 className="w-4 h-4 text-emerald-500" />}
-                      <span className="font-semibold text-slate-500 dark:text-slate-400">
-                        {lesson.level}
+                    <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">·</span>
+                    <span className="text-slate-500 dark:text-slate-400">{lesson.category}</span>
+                    {bookmarked && (
+                      <Bookmark className="w-3.5 h-3.5 text-[#3B82F6]" aria-label="Bookmarked" />
+                    )}
+                    {completed && (
+                      <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Completed
                       </span>
-                    </div>
+                    )}
                   </div>
 
-                  <div>
-                    <h2 className="font-display text-base font-semibold text-[#0B1220] dark:text-white">
-                      {lesson.title}
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                      {lesson.shortDescription}
-                    </p>
-                  </div>
+                  <h2 className="font-display text-lg font-semibold text-[#0B1220] dark:text-white">
+                    {lesson.title}
+                  </h2>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {lesson.shortDescription}
+                  </p>
+                  <p className="text-xs font-mono text-slate-400 dark:text-slate-500 truncate">
+                    {lesson.structureFormula}
+                  </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                  <span className="text-[11px] text-slate-400 tabular-nums">
-                    {lesson.estimatedMinutes} min · {lesson.category}
-                  </span>
-
+                <div className="sm:shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800/80 flex sm:flex-col items-center sm:items-end justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => openGrammarLesson(lesson.id)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#3B82F6] dark:text-[#93C5FD] hover:underline"
+                    className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                   >
-                    {completed ? 'Review' : inProgress ? 'Resume' : 'Start learning'}
+                    {completed ? 'Review lesson' : inProgress ? 'Resume lesson' : 'Start learning'}
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

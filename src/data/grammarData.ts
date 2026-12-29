@@ -25,7 +25,9 @@ export interface GrammarLesson {
   knowledgeCheck: ExerciseQuestion[];
 }
 
-export const GRAMMAR_CURRICULUM: GrammarLesson[] = [
+import { GRAMMAR_EXPANSION } from './grammarExpansion';
+
+const BASE_GRAMMAR_CURRICULUM: GrammarLesson[] = [
   // A1
   {
     id: 'gr_a1_verb_to_be',
@@ -565,3 +567,5 @@ export const GRAMMAR_CURRICULUM: GrammarLesson[] = [
     ],
   },
 ];
+
+export const GRAMMAR_CURRICULUM: GrammarLesson[] = [...BASE_GRAMMAR_CURRICULUM, ...GRAMMAR_EXPANSION];

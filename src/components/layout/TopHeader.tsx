@@ -1,7 +1,6 @@
 import { Gem, Heart, Infinity as InfinityIcon, Menu, Moon, Sun, Zap } from 'lucide-react';
 import { useClaritasStore } from '../../store/useClaritasStore';
 import { NAV_ITEMS } from './Sidebar';
-import { PWAInstallButton } from '../pwa/PWAInstallButton';
 
 export function TopHeader() {
   const activeSection = useClaritasStore((s) => s.activeSection);
@@ -48,8 +47,6 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-        <PWAInstallButton />
-
         {/* Live XP / Gems / Hearts telemetry */}
         <button
           type="button"

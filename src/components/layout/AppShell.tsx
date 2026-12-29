@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 import { LayoutDashboard, BookOpen, GraduationCap, AlertCircle, MoreHorizontal } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
-import { OfflineIndicator } from '../pwa/OfflineIndicator';
 import { useClaritasStore } from '../../store/useClaritasStore';
 import { NavSectionId } from '../../types/claritas';
 
@@ -32,8 +31,6 @@ export function AppShell({ children }: AppShellProps) {
           {children}
         </main>
       </div>
-
-      <OfflineIndicator />
 
       <nav
         aria-label="Mobile navigation"

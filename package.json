@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "build:mobile-web": "npm run build",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "generate:audio": "node scripts/generate-audio.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
