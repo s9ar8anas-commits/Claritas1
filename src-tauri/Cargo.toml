@@ -1,0 +1,21 @@
+[package]
+name = "claritas"
+version = "0.1.0"
+description = "Claritas — Advanced English Learning Desktop Application"
+authors = ["Claritas Team"]
+edition = "2021"
+
+[lib]
+name = "claritas_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+directories = "5"
+chrono = { version = "0.4", features = ["serde"] }

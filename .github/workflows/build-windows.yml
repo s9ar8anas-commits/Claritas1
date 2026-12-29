@@ -1,0 +1,67 @@
+name: Build Claritas Windows Installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build artifacts
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Verify Tauri icon assets exist
+        shell: pwsh
+        run: |
+          @("32x32.png","128x128.png","128x128@2x.png","icon.ico") | ForEach-Object {
+            if (-not (Test-Path "src-tauri/icons/$_")) { throw "Missing src-tauri/icons/$_" }
+          }
+
+      - name: Type-check, unit test, and build frontend
+        run: |
+          npm run lint
+          npx --yes tsx --test src/utils/*.test.ts src/db/repository.test.ts
+          npm run build
+
+      - name: Build Windows installers (.exe NSIS and .msi WiX)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: claritas-v__VERSION__
+          releaseName: "Claritas v__VERSION__"
+          releaseDraft: true
+          prerelease: false
+          args: --target x86_64-pc-windows-msvc
+
+      - name: Upload installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: claritas-windows-installers
+          path: |
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
